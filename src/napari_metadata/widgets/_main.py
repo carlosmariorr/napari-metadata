@@ -212,10 +212,12 @@ class MetadataWidget(QWidget):
         if self._selected_layer is not None:
             self._general_metadata_instance.unbind_layer()
             self._axis_metadata_instance.unbind_layer()
+            self._layer_affine_instance.unbind_layer()
 
         if layer is not None:
             self._general_metadata_instance.bind_layer(layer)
             self._axis_metadata_instance.bind_layer(layer)
+            self._layer_affine_instance.bind_layer(layer)
 
         self._selected_layer = layer
         self._refresh_page()
@@ -421,6 +423,7 @@ class MetadataWidget(QWidget):
             CollapsibleSectionContainer,
             CollapsibleSectionContainer,
             CollapsibleSectionContainer,
+            CollapsibleSectionContainer,
         ]
         | None
     ):
@@ -428,12 +431,14 @@ class MetadataWidget(QWidget):
             self._file_section is None
             or self._axis_section is None
             or self._inheritance_section is None
+            or self._layer_affine_section is None
         ):
             return None
         return (
             self._file_section,
             self._axis_section,
             self._inheritance_section,
+            self._layer_affine_section,
         )
 
     def _teardown_content(self) -> None:
@@ -447,11 +452,16 @@ class MetadataWidget(QWidget):
             self._inheritance_section_expanded = (
                 self._inheritance_section.isExpanded()
             )
+        if self._layer_affine_section is not None:
+            self._layer_affine_section_expanded = (
+                self._layer_affine_section.isExpanded()
+            )
         self._detach_component_widgets()
         self._remove_scroll_area()
         self._file_section = None
         self._axis_section = None
         self._inheritance_section = None
+        self._layer_affine_section = None
 
     def _remove_scroll_area(self) -> None:
         if self._scroll_area is None:
@@ -484,6 +494,9 @@ class MetadataWidget(QWidget):
 
         with QSignalBlocker(self._inheritance_instance):
             self._inheritance_instance.setParent(self)
+
+        with QSignalBlocker(self._layer_affine_instance):
+            self._layer_affine_instance.setParent(self)
 
     def _on_inheritance_toggled(self, checked: bool) -> None:
         """Handle inheritance section toggle — sync checkboxes and sizes."""
