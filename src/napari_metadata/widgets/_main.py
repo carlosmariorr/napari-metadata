@@ -33,6 +33,7 @@ from qtpy.QtWidgets import (
 )
 
 from napari_metadata._layout_utils import _allocate_section_extents
+from napari_metadata.widgets._affine import LayerAffineWidget
 from napari_metadata.widgets._axis import AxisMetadata
 from napari_metadata.widgets._base import AxisComponentBase
 from napari_metadata.widgets._containers import (
@@ -87,6 +88,7 @@ class MetadataWidget(QWidget):
         self._file_section_expanded: bool = False
         self._axis_section_expanded: bool = False
         self._inheritance_section_expanded: bool = False
+        self._layer_affine_section_expanded: bool = False
 
         # ── Persistent component instances ──────────────────────────
         self._general_metadata_instance = FileGeneralMetadata(self)
@@ -96,6 +98,7 @@ class MetadataWidget(QWidget):
             on_apply_inheritance=self.apply_inheritance_to_current_layer,
             parent=self,
         )
+        self._layer_affine_instance = LayerAffineWidget()
 
         # ── Stacked layout (content + no-layer) ────────────────────
         self._stacked_layout = QStackedLayout()
@@ -127,6 +130,7 @@ class MetadataWidget(QWidget):
         self._file_section: CollapsibleSectionContainer | None = None
         self._axis_section: CollapsibleSectionContainer | None = None
         self._inheritance_section: CollapsibleSectionContainer | None = None
+        self._layer_affine_section: CollapsibleSectionContainer | None = None
 
         # Start on the no-layer page — no layer is selected at construction
         self._stacked_layout.setCurrentIndex(_NO_LAYER_PAGE)
@@ -316,6 +320,11 @@ class MetadataWidget(QWidget):
             orientation
         )
         sections_layout.addWidget(self._inheritance_section)
+
+        self._layer_affine_section = self._build_layer_affine_section(
+            orientation
+        )
+        sections_layout.addWidget(self._layer_affine_section)
         sections_layout.addStretch(1)
 
         # Restore expanded states carried over from the previous build so that
@@ -325,6 +334,9 @@ class MetadataWidget(QWidget):
         self._axis_section.setExpanded(self._axis_section_expanded)
         self._inheritance_section.setExpanded(
             self._inheritance_section_expanded
+        )
+        self._layer_affine_section.setExpanded(
+            self._layer_affine_section_expanded
         )
 
         # Keep axis inheritance checkboxes in sync with the rebuilt section's
@@ -478,6 +490,9 @@ class MetadataWidget(QWidget):
         self._axis_metadata_instance.set_checkboxes_visible(checked)
         self._update_section_sizes()
 
+    def _on_layer_affine_toggled(self, checked: bool) -> None:
+        self._update_section_sizes()
+
     def _on_section_toggled(self, _checked: bool) -> None:
         """Recompute section sizes after any section expands or collapses."""
         self._update_section_sizes()
@@ -531,6 +546,22 @@ class MetadataWidget(QWidget):
         container = QWidget(self)
         layout = QGridLayout(container)
         layout.addWidget(self._inheritance_instance)
+        section.set_content_widget(container)
+        return section
+
+    def _build_layer_affine_section(
+        self,
+        orientation: Orientation,
+    ) -> CollapsibleSectionContainer:
+        section = CollapsibleSectionContainer(
+            self,
+            'Layer Affine',
+            orientation=orientation,
+            on_toggle=self._on_layer_affine_toggled,
+        )
+        container = QWidget(self)
+        layout = QGridLayout(container)
+        layout.addWidget(self._layer_affine_instance)
         section.set_content_widget(container)
         return section
 

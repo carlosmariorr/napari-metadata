@@ -9,12 +9,12 @@ from qtpy.QtWidgets import (
 )
 
 
-class InheritanceWidget(QWidget):
+class LayerAffineWidget(QWidget):
     def __init__(
         self,
-        layer: Layer,
         *,
         parent: QWidget | None = None,
+        layer: Layer | None = None,
     ):
         super().__init__(parent=parent)
 
